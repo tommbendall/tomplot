@@ -478,26 +478,14 @@ def extract_gusto_vertical_slice(field_dataset, field_name, time_idx,
     elif len(all_coords) == 3:
         coords_X, coords_Y, coords_Z = all_coords
 
-        # Convert to alpha/beta if that is specified
-        if slice_along in ['alpha', 'beta']:
-            # Assume coords are already lon/lat
-            coords_X, coords_Y, panel_ids = lonlat_to_alphabeta(coords_X, coords_Y)
-        else:
-            panel_ids = None
-
-    # ------------------------------------------------------------------------ #
-    # Extract whole field and reshape it to
-    # ------------------------------------------------------------------------ #
-
+    # Form vertical columns before converting to alpha and beta, since the
+    # same pair of local coordinates occurs on each panel.
     field_data = extract_gusto_field(field_dataset, field_name, time_idx)
+    field_data, coords_X, coords_Y, coords_Z = \
+        reshape_gusto_data(field_data, coords_X, coords_Y, coords_Z)
 
-    if panel_ids is not None:
-        field_data, coords_X, coords_Y, coords_Z, panel_ids = \
-            reshape_gusto_data(field_data, coords_X, coords_Y, coords_Z,
-                               other_arrays=[panel_ids])
-    else:
-        field_data, coords_X, coords_Y, coords_Z = \
-            reshape_gusto_data(field_data, coords_X, coords_Y, coords_Z)
+    if slice_along in ['alpha', 'beta']:
+        coords_X, coords_Y, panel_ids = lonlat_to_alphabeta(coords_X, coords_Y)
 
     # We can now determine number of levels in data
     num_levels = np.shape(field_data)[1]
